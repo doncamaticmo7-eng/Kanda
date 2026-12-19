@@ -17,13 +17,14 @@ function go(n,i=idx){if(!me||syncing)return;if(n===3&&(page!==3||i!==idx))archiv
 function projectTitle(x){return ['5-р хэсэг','29-р хэсэг','Төслөө сонгоно уу'].includes(x)?esc(x):raw(x)}
 function renderPage(){
  root.dataset.screen=!me?'login':senior()?'worker':page===4?'projects':page===0?'dashboard':page===3?'report':'list'
- document.body.classList.toggle('project-nav',!!me&&!senior()&&page!==4)
+ document.body.classList.toggle('project-nav',!!me&&!senior())
  if(!me)return loginPage()
  $('role').hidden=false;$('role').textContent=roleName(me.role)+' ▾'
  if(senior()){idx=me.site;page=0;return seniorHome()}
  let p=project()
- $('nav').innerHTML=p?'<div>'+['Нүүр','Үзлэг','Заавар','Тайлан','Төсөл'].map((n,i)=>btn(icon(i)+n,'go('+i+')',page===i?'active':'')).join('')+'</div>':''
- if(page===4){root.innerHTML=hero('ТӨСЛИЙН УДИРДЛАГА','Төслөө сонгоно уу',admin?btn('＋ Төсөл нэмэх','editProject()')+' '+btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()'):'')+'<p class=muted>'+L('Танд оноосон төслүүд','已分配给您的项目')+'</p><div class=project-grid>'+data.map((x,i)=>'<section class=card><div class=row><h3>'+projectTitle(x.name)+'</h3><span class="tag push">'+x.docs.length+' заавар</span></div><p>'+raw(x.blocks)+'</p><div class=row>'+btn('Төсөл нээх →','go(0,'+i+')','primary')+(admin?btn('Засах','editProject('+i+')'):'')+'</div></section>').join('')+'</div><small>'+L('Cloud 8.4 · Туршилтын хувилбар. Бодит хувийн мэдээлэл оруулахаас өмнө эрх болон синкийг шалгана уу.','Cloud 8.4 · 试用版，录入个人信息前请验证权限和同步。')+'</small>';return}
+ $('nav').classList.toggle('no-project',!p)
+ $('nav').innerHTML='<div>'+['Нүүр','Үзлэг','Заавар','Тайлан','Төсөл'].map((n,i)=>!p&&i!==4?'<button type=button disabled>'+icon(i)+n+'</button>':btn(icon(i)+n,'go('+i+')',page===i?'active':'')).join('')+'</div>'
+ if(page===4){root.innerHTML=hero('ТӨСЛИЙН УДИРДЛАГА','Төслөө сонгоно уу',admin?btn('＋ Төсөл нэмэх','editProject()')+' '+btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()'):'')+'<p class=muted>'+L('Танд оноосон төслүүд','已分配给您的项目')+'</p><div class=project-grid>'+data.map((x,i)=>'<section class=card><div class=row><h3>'+projectTitle(x.name)+'</h3><span class="tag push">'+x.docs.length+' заавар</span></div><p>'+raw(x.blocks)+'</p><div class=row>'+btn('Төсөл нээх →','go(0,'+i+')','primary')+(admin?btn('Засах','editProject('+i+')'):'')+'</div></section>').join('')+'</div><small>'+L('Cloud 8.6 · Туршилтын хувилбар. Бодит хувийн мэдээлэл оруулахаас өмнө эрх болон синкийг шалгана уу.','Cloud 8.6 · 试用版，录入个人信息前请验证权限和同步。')+'</small>';return}
  let waiting=p.logs.filter(l=>!l.status).length
  let top=btn(projectTitle(p.name)+' ▾','go(4)'),html=''
  if(!page)html='<div class=dashboard-layout><div class=dashboard-main>'+hero(today()+' · '+roleName(me.role),p.name,'<p class=hero-user>'+raw(me.name)+'</p>'+btn('Төсөл солих ⇄','go(4)')+heroInsights(p))+dashboardStats(p)+'<div class=section-heading><h2>'+L('Үндсэн үйлдэл','主要操作')+'</h2></div><div class="grid main-actions">'+tile(1,'Өдрийн үзлэг','7 төрөл · Шалгах хуудас','record(0)')+tile(5,'Зөрчил','Шинээр бүртгэх','record(1)')+tile(2,'Зааврын сан',p.docs.length+' материал','go(2)')+tile(3,'Тайлан',waiting+' хүлээгдэж байна','go(3)')+'</div><div class=section-heading><h2>Бусад бүртгэл</h2></div>'+operationTiles()+'</div>'+quickPanel(p)+'</div>'

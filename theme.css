@@ -245,3 +245,16 @@ body.signed-in:not(.project-nav) #quickIssue{bottom:calc(22px + env(safe-area-in
 }
 @media(min-width:1800px){body.project-nav main{padding:25px 30px}.dashboard-layout{grid-template-columns:minmax(0,1fr) 330px}.dashboard-main .hero{min-height:225px}.main-actions .tile{min-height:94px}}
 @media(min-width:1000px){body.project-nav header{z-index:22}}
+/* Keep the project selector inside the same desktop workspace. */
+@media(min-width:1000px){
+ body.project-nav #root[data-screen=projects]{max-width:none;margin:0}
+ body.project-nav nav{overflow-y:auto}
+ body.project-nav nav button:disabled{opacity:.48;cursor:default}
+ body.project-nav .project-grid .card{display:flex;flex-direction:column}
+ body.project-nav .project-grid .card>.row:last-child{margin-top:auto;padding-top:12px}
+ body.project-nav header #role{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:999px){nav.no-project{display:none}}
+.notice-tabs{display:flex;gap:8px;margin:15px 0}
+.notice-tabs button{flex:1}
+#pastNotices .card,#todayNotices .card{margin-top:10px}
