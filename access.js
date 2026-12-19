@@ -25,6 +25,7 @@ function loginPage(){
 async function logout(){
  if(syncing||writing)return alert(L('Синк дуусахыг хүлээнэ үү.','请等待同步完成。'))
  if(queue.length)return alert(L('Илгээгдээгүй бүртгэл байна. Синк хийсний дараа гарна уу.','存在未同步记录，请先同步。'))
+ try{await unsubscribePush(true)}catch{}
  try{if(navigator.onLine)await http('/auth/v1/logout',{method:'POST'})}catch{}
  const id=cloudSession?.user?.id;storeToken(null);if(db){db.close();db=null}
  if(id)indexedDB.deleteDatabase(pagesNamespace+'cloud-v8:'+id)

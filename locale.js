@@ -23,7 +23,7 @@ function refresh(){
  draw()
 }
 function toggleLanguage(){zh=!zh;try{localStorage.setItem(pagesNamespace+'locale',zh?'zh':'mn')}catch{}refresh()}
-function draw(){renderPage();statusBar();window.dispatchEvent(new Event('accountchange'));localize(root);localize($('nav'));localize($('role'))}
+function draw(){renderPage();statusBar();window.dispatchEvent(new Event('accountchange'));localize(root);localize($('nav'));localize($('role'));workspaceDraw()}
 function bodyText(l){return [issueLabel(l),reportBody(l)].filter(Boolean).join('\n')}
 function reportBody(l){
  if(!zh)return l.body

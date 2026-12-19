@@ -159,7 +159,7 @@ function statusBar(){
  const b=$('queue');b.hidden=!me;if(!me)return
  let status=syncing?L('Синк хийж байна…','同步中…'):syncError==='conflict'?L('Зөрчилдсөн өөрчлөлт · админд мэдэгдэнэ үү','数据冲突 · 请联系管理员'):syncError?L('Синк амжилтгүй · дахин оролдох','同步失败 · 重试'):!navigator.onLine?L('Офлайн','离线'):L('Cloud · холбогдсон','Cloud · 已连接')
  b.textContent=status+' · '+L('Хүлээгдэж буй','待同步')+': '+queue.length
- b.onclick=()=>syncDetails()
+ b.onclick=()=>syncDetails();updateSyncBadge()
 }
 function syncDetails(){
  dlg.innerHTML='<div class=row><h3>'+L('Cloud синк','云同步')+'</h3>'+btn('✕','dlg.close()','push')+'</div><p>'+L('Илгээгээгүй өөрчлөлт','待同步变更')+': '+queue.length+'</p>'+(syncError==='conflict'?'<p>'+L('Өөр хүн энэ бүртгэлийг өөрчилсөн байна. Дарааллыг устгахгүй хадгалсан. Админтай тулгаж шийднэ үү.','其他人已修改该记录。待同步数据已保留，请联系管理员。')+'</p>':'')+btn(L('Дахин синк хийх','重新同步'),'dlg.close();syncNow(true)','primary wide')+(admin?'<p></p>'+btn(L('Нөөц татах','下载备份'),'backupMenu()','wide'):'')

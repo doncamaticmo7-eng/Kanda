@@ -1,5 +1,5 @@
-const prefix='kanda-hse-shell-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-',version=prefix+'8.3-cloud'
-const paths=['./','index.html','cloud-config.js','storage.js','field.js','inspection-tools.js','attendance.js','dashboard.js','report.js','report-template.js','access.js','locale.js','theme.css','install.js','logo.jpeg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png']
+const prefix='kanda-hse-shell-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-',version=prefix+'8.4-cloud'
+const paths=['./','index.html','cloud-config.js','storage.js','field.js','inspection-tools.js','attendance.js','dashboard.js','workspace.js','report.js','report-template.js','access.js','locale.js','theme.css','install.js','logo.jpeg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png']
 const urls=paths.map(p=>new URL(p,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version)
@@ -24,4 +24,12 @@ self.addEventListener('fetch',e=>{
  const c=await caches.open(version)
  try{const response=await fetch(req);if(response.status>=500){const cached=await c.match(key);if(cached)return cached}return response}catch(err){const r=await c.match(key);if(r)return r;throw err}
  })())
+})
+self.addEventListener('push',e=>{
+ // Generic lock-screen content: authenticated app retrieves actual project alert.
+ e.waitUntil(self.registration.showNotification('KANDA HSE',{body:'Шинэ шуурхай мэдээлэл / 新通知',icon:'icon-192.png',badge:'icon-192.png',tag:'kanda-alert',data:{url:self.registration.scope}}))
+})
+self.addEventListener('notificationclick',e=>{
+ e.notification.close()
+ e.waitUntil((async()=>{const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const c of all){if(c.url.startsWith(self.registration.scope)){await c.focus();c.postMessage({type:'kanda-alert'});return}}await self.clients.openWindow(self.registration.scope)})())
 })
