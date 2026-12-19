@@ -1,5 +1,5 @@
-const prefix='kanda-hse-shell-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-',version=prefix+'7.1-pages'
-const paths=['./','index.html','storage.js','field.js','dashboard.js','report.js','report-template.js','access.js','locale.js','theme.css','install.js','logo.jpeg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png']
+const prefix='kanda-hse-shell-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-',version=prefix+'8.0-cloud'
+const paths=['./','index.html','cloud-config.js','storage.js','field.js','dashboard.js','report.js','report-template.js','access.js','locale.js','theme.css','install.js','logo.jpeg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png']
 const urls=paths.map(p=>new URL(p,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version)

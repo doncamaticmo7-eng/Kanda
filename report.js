@@ -124,7 +124,7 @@ async function encodeReportAttachment(file){
  const name=file.name||'',ext=name.split('.').pop().toLowerCase()
  if(!['docx','pdf'].includes(ext)||file.size===0)throw new Error('type')
  // Backup accepts a 50MB encrypted snapshot. Reject individual attachments that alone exceed it.
- if(file.size>35000000)throw new Error('size')
+ if(file.size>5000000)throw new Error('size')
  const b=new Uint8Array(await file.arrayBuffer())
  const valid=ext==='docx'?b[0]===80&&b[1]===75&&b[2]===3&&b[3]===4:b[0]===37&&b[1]===80&&b[2]===68&&b[3]===70&&b[4]===45
  if(!valid)throw new Error('type')
@@ -145,7 +145,7 @@ function attachDailyReport(){
  let record=await encodeReportAttachment(file)
  if(!form.isConnected||!dlg.open||me!==actor||!canAttachReport()||project()!==p)return
  if(await save(()=>{(p.attachments??=[]).unshift({...record,id:crypto.randomUUID(),day,note,by:actor.name,at:stamp(),status:'pending',pending:true})})&&me===actor&&project()===p)selectArchiveDay(day)
- }catch(err){alert(err.message==='size'?L('Нэг файл 35 MB-аас их байж болохгүй.','单个文件不能超过 35 MB。'):L('Файлыг уншиж чадсангүй. Word (.docx) эсвэл PDF сонгоно уу.','无法读取文件，请选择 Word (.docx) 或 PDF。'))}finally{b.disabled=false}
+ }catch(err){alert(err.message==='size'?L('Нэг файл 5 MB-аас их байж болохгүй.','单个文件不能超过 5 MB。'):L('Файлыг уншиж чадсангүй. Word (.docx) эсвэл PDF сонгоно уу.','无法读取文件，请选择 Word (.docx) 或 PDF。'))}finally{b.disabled=false}
  }
  dlg.showModal()
 }
