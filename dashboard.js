@@ -19,3 +19,10 @@ function operationTiles(){
  const symbols=[2,1,2,5,6,5,4]
  return '<div class=operations-grid>'+types.slice(2).map((t,i)=>'<button type=button class=operation-tile onclick="record('+(i+2)+')"><span class=operation-icon>'+icon(symbols[i])+'</span><span class=operation-text><strong>'+esc(t)+'</strong><small>'+esc(hints[i+2])+'</small></span><span class=operation-arrow aria-hidden=true>›</span></button>').join('')+'</div>'
 }
+
+function reviewState(r){return ['Баталсан','Буцаасан','approved','returned'].includes(r?.status)}
+function reviewInfo(r){
+ if(!reviewState(r))return ''
+ const label=['Баталсан','approved'].includes(r.status)?L('Баталсан','批准人'):L('Буцаасан','退回人')
+ return '<div class="review-info"><b>'+label+': </b>'+raw(r.reviewedBy||L('Нэр бүртгэгдээгүй','未记录姓名'))+(r.reviewedAt?'<small data-raw>'+esc(r.reviewedAt)+'</small>':'')+(r.pending?'<small>'+L('Серверийн баталгаажуулалт хүлээгдэж байна','等待服务器确认')+'</small>':'')+'</div>'
+}

@@ -58,7 +58,7 @@ function createDailyReport(){
  html+='<h3>2. '+L('Өндөр эрсдэлтэй ажил / PTW','高风险作业 / PTW')+'</h3>'+ptwNames.map((n,i)=>'<details><summary>'+esc(n)+'</summary>'+['block','contractor','permit','state'].map((key,j)=>reportInput(['Байршил','Гүйцэтгэгч','PTW №','Хяналтын төлөв'][j],'ptw'+(i+1)+'_'+key)).join('')+'</details>').join('')
  html+='<h3>3. '+L('Зааварчилгаа ба сургалт','安全交底与培训')+'</h3>'+reportInput('Өглөөний ярианы сэдэв','tbt',[...new Set(tbt.map(l=>l.reportSubject||l.subject||l.body).filter(Boolean))].join(' / '))+reportInput('Оролцсон ажилчид (тоо)','tbtcount',tbtCount||'','number')+reportInput('Анхан шатны зааварчилгаа (хүн)','induction',inCount||'','number')+reportInput('Давтан / Сэдэвчилсэн сургалт (хүн)','training',trainCount||'','number')
  html+='<h3>4. '+L('Осол, ослын дөхөлт','事故与未遂事件')+'</h3><small>'+L('Баталгаажсан тоог оруулна. Хоосон утгыг 0 гэж үзэхгүй.','请输入核实数量，空白不视为零。')+'</small>'+incNames.map((c,i)=>'<details '+(i>=4?'open':'')+'><summary>'+c+'</summary>'+reportInput('Тоо','inc'+(i+1),i===4?(inc.filter(l=>l.kind==='Осолд дөхсөн').length||''):i===5?(inc.filter(l=>l.kind==='Эд хөрөнгийн хохирол').length||''):'','number')+reportInput('Тайлбар / Авсан арга хэмжээ','incnote'+(i+1),i>=4?inc.filter(l=>l.kind===(i===4?'Осолд дөхсөн':'Эд хөрөнгийн хохирол')).map(l=>l.body).join(' / '):'')+'</details>').join('')
- html+='<h3>5. '+L('Зөрчил ба арилгалт','隐患与整改')+'</h3><p>'+vio.length+' '+L('зөрчил, өмнө/дараах зураг автоматаар хавсарна.','项隐患，自动附整改前后照片。')+'</p><h3>6. '+L('ХХХ, эмх цэгц, маргаашийн ажил','防护用品、现场整理与明日计划')+'</h3>'+reportInput('ХХХ-ийн үнэлгээ / тайлбар','ppe')+reportInput('Талбайн эмх цэгц','housekeeping')+reportInput('Маргаашийн өндөр эрсдэлтэй ажил','tomorrow')+reportInput('Тайлан гаргасан','prepared',me.name)+ (mayReviewReport()?reportInput(L('Танилцсан (ХАБЭА-н дарга)','审阅人（安全主管）'),'reviewed'):'')
+ html+='<h3>5. '+L('Зөрчил ба арилгалт','隐患与整改')+'</h3><p>'+vio.length+' '+L('зөрчил, өмнө/дараах зураг автоматаар хавсарна.','项隐患，自动附整改前后照片。')+'</p><h3>6. '+L('ХХХ, эмх цэгц, маргаашийн ажил','防护用品、现场整理与明日计划')+'</h3>'+reportInput('ХХХ-ийн үнэлгээ / тайлбар','ppe')+reportInput('Талбайн эмх цэгц','housekeeping')+reportInput('Маргаашийн өндөр эрсдэлтэй ажил','tomorrow')+reportInput('Тайлан гаргасан','prepared',me.name)+ (mayReviewReport()?'<label>'+L('Танилцсан (Админ)','审阅人（管理员）')+'<input name=reviewed readonly value="'+esc(adminNameReady()?me.name:'')+'"></label>'+(!adminNameReady()?'<small>'+L('Профайлдаа нэрээ бүртгүүлнэ үү.','请在个人资料中填写姓名。')+'</small>':''):'')
  dlg.innerHTML='<form id=wordReport><div class=row><h3>'+L('Өдөр тутмын Word тайлан','每日 Word 报告')+'</h3>'+btn('✕','dlg.close()','push')+'</div>'+html+'<button class="primary wide">'+L('Word тайлан татах (.docx)','下载 Word 报告 (.docx)')+'</button></form>'
  dlg.querySelector('form').onsubmit=async e=>{
  e.preventDefault();const b=e.target.querySelector('button.primary');b.disabled=true
@@ -73,8 +73,8 @@ function reportValues(f,day){
  if(nonempty(f.main)&&nonempty(f.subs))v.total=Number(f.main)+Number(f.subs);else v.total=''
  if(nonempty(f.tbtcount)){v.tbtcount=f.tbtcount+' хүн'+(v.total>0?' ('+Math.round(f.tbtcount/v.total*1000)/10+'%)':'')}
  for(let k of ['induction','training'])if(nonempty(v[k]))v[k]+=' хүн'
- v.prepared='Тайлан гаргасан: ХАБЭА-н ажилтан '+(f.prepared||'_________________')+' /Гарын үсэг/'
- v.reviewed='Танилцсан: ХАБЭА-н дарга '+((mayReviewReport()&&f.reviewed)||'_________________')+' /Гарын үсэг/'
+ v.prepared='Тайлан гаргасан: '+(f.prepared||'_________________')+' /Гарын үсэг/'
+ v.reviewed='Танилцсан: Админ '+((mayReviewReport()&&adminNameReady()&&me.name)||'_________________')+' /Гарын үсэг/'
  return v
 }
 async function buildDailyDocx(f,day,issues,inspections=[]){
@@ -90,8 +90,8 @@ async function buildDailyDocx(f,day,issues,inspections=[]){
  }
  for(const [i,l] of issues.entries()){
  const repair=l.repairs?.at(-1),status=l.fixed&&!l.reason&&l.status==='Баталсан'?'Хаагдсан':l.fixed&&!l.reason?'Арилгасан, баталгаажуулалт хүлээгдэж буй':'Нээлттэй',desc=reportIssue(l)
- rows.push(rFill(HSE_TEMPLATE.row,{v_number:i+1,v_description:desc,v_block:l.block,v_risk:l.critical?'Өндөр':l.risk||'Үнэлээгүй',v_owner:l.owner,v_status:status}))
- let block=rFill(HSE_TEMPLATE.photo,{photohead:'Зөрчил №'+(i+1)+' | '+l.block+' / '+desc+' | '+status,beforeNote:'Бүртгэсэн: '+l.date+' / '+(l.name||''),afterNote:repair?'Арилгасан: '+repair.at+' / '+repair.by+(l.fixed?' / '+l.fixed:''):'Арилгасан зураг бүртгэгдээгүй'})
+ rows.push(rFill(HSE_TEMPLATE.row,{v_number:i+1,v_description:desc,v_block:l.block,v_risk:l.critical?'Өндөр':l.risk||'Үнэлээгүй',v_owner:l.owner,v_status:status+(reviewState(l)&&l.reviewedBy?' · '+(l.status==='Баталсан'?'Баталсан: ':'Буцаасан: ')+l.reviewedBy:'')}))
+ let block=rFill(HSE_TEMPLATE.photo,{photohead:'Зөрчил №'+(i+1)+' | '+l.block+' / '+desc+' | '+status,beforeNote:'Бүртгэсэн: '+l.date+' / '+(l.name||'')+(reviewState(l)&&l.reviewedBy?'\n'+(l.status==='Баталсан'?'Баталсан: ':'Буцаасан: ')+l.reviewedBy+' / '+(l.reviewedAt||''):''),afterNote:repair?'Арилгасан: '+repair.at+' / '+repair.by+(l.fixed?' / '+l.fixed:''):'Арилгасан зураг бүртгэгдээгүй'})
  const beforePhoto=await photo(l.pic),afterPhoto=await photo(repair?.pic)
  block=block.replace('@@before@@',()=>beforePhoto).replace('@@after@@',()=>afterPhoto)
  photos.push(block)
@@ -118,7 +118,7 @@ function attachmentStatus(a){return a.status==='approved'?L('Баталсан','
 function attachmentSize(n){return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'}
 function attachmentsPanel(p){
  return '<section class="card report-attachments"><h3>'+L('Хавсаргасан тайлан','报告附件')+' · '+archivedAttachments(p).length+'</h3><p class=muted>'+L('Татаж засварласан Word эсвэл PDF тайлангаа энэ хэсэгт хавсаргана.','在此上传下载后编辑的 Word 或 PDF 报告。')+'</p>'+btn(L('＋ Тайлан хавсаргах','＋ 上传报告'),'attachDailyReport()','wide primary')+
- (reportAttachments(p).map((a,i)=>!matchesArchive(reportDayOf(a))?'':'<div class="attachment-item">'+statusTag(a.status,attachmentStatus(a))+'<strong class=attachment-name>'+raw(a.filename)+'</strong><small>'+esc(a.day)+' · '+attachmentSize(a.size)+' · '+raw(a.by)+'</small>'+(a.reviewedBy?'<small>'+L('Хянасан','审核人')+' · '+raw(a.reviewedBy)+' · '+esc(a.reviewedAt)+'</small>':'')+(a.note?'<p class=note>'+raw(a.note)+'</p>':'')+(a.reason?'<p class=note>'+L('Буцаасан шалтгаан: ','退回原因：')+raw(a.reason)+'</p>':'')+'<div class=row>'+btn(L('↓ Татах','↓ 下载'),'downloadAttachment('+i+')')+(mayReviewReport()&&a.status!=='approved'?btn(L('Батлах','批准'),'reviewAttachment('+i+',true)','primary'):'')+(mayReviewReport()&&a.status!=='returned'?btn(L('Буцаах','退回'),'reviewAttachment('+i+',false)','danger'):'')+'</div></div>').join('')||'<p class=muted>'+L('Хавсаргасан файл байхгүй.','尚无附件。')+'</p>')+'</section>'
+ (reportAttachments(p).map((a,i)=>!matchesArchive(reportDayOf(a))?'':'<div class="attachment-item">'+statusTag(a.status,attachmentStatus(a))+'<strong class=attachment-name>'+raw(a.filename)+'</strong><small>'+esc(a.day)+' · '+attachmentSize(a.size)+' · '+raw(a.by)+'</small>'+reviewInfo(a)+(a.note?'<p class=note>'+raw(a.note)+'</p>':'')+(a.reason?'<p class=note>'+L('Буцаасан шалтгаан: ','退回原因：')+raw(a.reason)+'</p>':'')+'<div class=row>'+btn(L('↓ Татах','↓ 下载'),'downloadAttachment('+i+')')+(mayReviewReport()&&a.status!=='approved'?btn(L('Батлах','批准'),'reviewAttachment('+i+',true)','primary'):'')+(mayReviewReport()&&a.status!=='returned'?btn(L('Буцаах','退回'),'reviewAttachment('+i+',false)','danger'):'')+'</div></div>').join('')||'<p class=muted>'+L('Хавсаргасан файл байхгүй.','尚无附件。')+'</p>')+'</section>'
 }
 async function encodeReportAttachment(file){
  const name=file.name||'',ext=name.split('.').pop().toLowerCase()
@@ -158,7 +158,7 @@ function downloadAttachment(i){
  }catch{alert(L('Файлыг татаж чадсангүй.','无法下载文件。'))}
 }
 async function reviewAttachment(i,approve){
- if(!canAttachReport()||!mayReviewReport())return
+ if(!canAttachReport()||!mayReviewReport()||!requireAdminName())return
  const a=reportAttachments(project())[i];if(!a)return
  let reason=approve?'':prompt(L('Буцаах шалтгаан','退回原因'))?.trim()
  if(!approve&&!reason)return
