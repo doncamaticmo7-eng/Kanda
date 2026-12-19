@@ -160,3 +160,10 @@ nav .active{color:#fff;background:#214d83;box-shadow:inset 0 2px 0 #a3d5ff}
 .inspection-actions{gap:10px;margin-top:14px}
 .inspection-actions button{flex:1}
 .inspection-download-link{display:block;background:#164f99;color:#fff!important;text-decoration:none;text-align:center;font-weight:700;border-radius:12px;padding:13px}
+
+.attendance-count,.attendance-clock{margin:13px 0;padding:12px;border:1px solid #d8e2ed;border-radius:14px}
+.attendance-count legend,.attendance-clock legend{font-weight:700;color:#133962}
+.attendance-count label,.attendance-clock label{margin:0}
+.attendance-total{margin-top:10px;padding:10px 12px;background:#eaf2ff;color:#174a92;border-radius:10px;font-weight:700}
+.clock-selects{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:end}
+.clock-selects>span{font-weight:750;padding-bottom:13px}

@@ -27,6 +27,7 @@ function draw(){renderPage();statusBar();window.dispatchEvent(new Event('account
 function bodyText(l){return [issueLabel(l),reportBody(l)].filter(Boolean).join('\n')}
 function reportBody(l){
  if(!zh)return l.body
+ if(l.attendanceMode==='brigade')return attendanceParts(l,true).join('\n')
  return l.body.split('\n').map(line=>{
  let j=line.indexOf(' — ')
  if(j<0)return line.includes(' · ')||/^(Ирсэн |Оноо )/.test(line)?trans(line):line
