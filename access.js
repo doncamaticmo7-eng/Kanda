@@ -33,7 +33,7 @@ async function logout(){
 function roles(){
  if(!me)return
  dlg.innerHTML='<div class=row><h3>'+roleName(me.role)+'</h3>'+btn('✕','dlg.close()','push')+'</div><p>'+raw(me.name)+'</p>'+
- (admin?btn(L('Миний нэр','我的姓名'),'editAdminName()','wide primary')+'<p></p>'+btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()','wide')+'<p></p>'+btn(L('Нөөц файл','本地备份'),'backupMenu()','wide'):'')+
+ btn(L('Миний нэр','我的姓名'),'editAdminName()','wide primary')+'<p></p>'+(admin?btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()','wide')+'<p></p>'+btn(L('Нөөц файл','本地备份'),'backupMenu()','wide'):'')+
  '<p></p>'+btn(L('Гарах','退出登录'),'logout()','wide danger')
  if(!dlg.open)dlg.showModal()
 }
@@ -47,18 +47,18 @@ function requireAdminName(){
  editAdminName();return false
 }
 function editAdminName(){
- if(!admin)return
+ if(!me)return
  if(!navigator.onLine||writing||syncing||queue.length)return alert(L('Нэр солихын өмнө интернэттэй холбогдож бүх бүртгэлээ синк хийнэ үү.','修改姓名前请联网并同步全部记录。'))
- dlg.innerHTML='<form id=adminNameForm><div class=row><h3>'+L('Админ · Миний нэр','管理员 · 我的姓名')+'</h3>'+btn('✕','dlg.close()','push')+'</div><label>'+L('Овог, нэр','真实姓名')+'<input name=label required maxlength=100 value="'+esc(adminNameReady()?me.name:'')+'" autocomplete=name></label><p class=muted>'+L('Энэ нэрээр баталсан болон буцаасан бүртгэл харагдана. Өмнөх баталгаажуулалтын нэрийг өөрчлөхгүй.','审批和退回记录将显示此姓名。历史审批姓名不会修改。')+'</p><button class="primary wide">'+L('Хадгалах','保存')+'</button></form>'
+ dlg.innerHTML='<form id=adminNameForm><div class=row><h3>'+L('Миний нэр','我的姓名')+'</h3>'+btn('✕','dlg.close()','push')+'</div><label>'+L('Овог, нэр','真实姓名')+'<input name=label required maxlength=100 value="'+esc(!admin||adminNameReady()?me.name:'')+'" autocomplete=name></label><p class=muted>'+L('Шинэ бүртгэлд энэ нэр харагдана. Өмнөх бүртгэлийн нэр, нэвтрэх эрх болон төсөл өөрчлөгдөхгүй.','新记录使用此姓名。历史记录、权限及项目不变。')+'</p><button class="primary wide">'+L('Хадгалах','保存')+'</button></form>'
  if(!dlg.open)dlg.showModal()
  $('adminNameForm').onsubmit=async e=>{
   e.preventDefault()
-  if(!admin||writing||syncing||queue.length)return
+  if(!me||writing||syncing||queue.length)return
   const name=e.target.elements.label.value.trim(),b=e.target.querySelector('button.primary')
-  if(!name||/^(админ|admin|хабэа[- ]?(н |ын )?дарга|管理员|安全主管)$/iu.test(name))return alert(L('Өөрийн овог, нэрээ оруулна уу.','请输入您的真实姓名。'))
-  b.disabled=true
+  if(!name||(admin&&/^(админ|admin|хабэа[- ]?(н |ын )?дарга|管理员|安全主管)$/iu.test(name)))return alert(L('Өөрийн овог, нэрээ оруулна уу.','请输入您的真实姓名。'))
+  b.disabled=true;writing=true
   try{
-   await rpc('hse_change_admin_name',{label:name})
+   await rpc('hse_change_my_name',{label:name})
    const profile=await pullProfile();applyProfile(profile)
    lastVerified=Date.now()
    await writeState()
@@ -66,7 +66,7 @@ function editAdminName(){
   }catch(err){
    console.warn('Name update failed',err.status,err.code)
    alert(L('Нэр хадгалахад алдаа гарлаа. SQL шинэчлэлт болон интернэтийн холболтыг шалгана уу.','姓名保存失败，请检查 SQL 更新和网络。'))
-  }finally{b.disabled=false}
+  }finally{b.disabled=false;writing=false}
  }
 }
 let cloudAccounts=[]
