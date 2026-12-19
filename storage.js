@@ -77,7 +77,31 @@ async function paged(table,q,limit=10){
 async function fetchRemote(){
  const profile=await pullProfile()
  const projects=await paged('hse_projects','select=id,name,blocks,docs,rev&order=id',100)
- const records=[...await paged('hse_records','select=id,project_id,kind,payload,rev&kind=eq.log&order=created_at.desc,id',4),...await paged('hse_records','select=id,project_id,kind,payload,rev&kind=eq.attachment&order=created_at.desc,id',1)]
+ // Pull only project-authorized metadata first. Never reuse optimistic or older revisions.
+ const meta=await paged('hse_records','select=id,project_id,kind,rev&order=created_at.desc,id',250)
+ const cached=new Map()
+ for(const site of data)for(const [key,id,kind] of [['logs','uid','log'],['attachments','id','attachment']]){
+  for(const item of site[key]||[])if(!item.pending)cached.set(item[id],{site:site._id,kind,item})
+ }
+ const records=[],missing=[]
+ for(const row of meta){
+  const old=cached.get(row.id)
+  if(old&&old.site===row.project_id&&old.kind===row.kind&&old.item._version===row.rev)row.payload=old.item
+  else missing.push(row)
+  records.push(row)
+ }
+ for(const kind of ['log','attachment']){
+  const changed=missing.filter(r=>r.kind===kind),step=kind==='log'?4:1
+  for(let n=0;n<changed.length;n+=step){
+   const part=changed.slice(n,n+step)
+   const fresh=await api('hse_records?select=id,project_id,kind,payload,rev&id=in.('+part.map(r=>r.id).join(',')+')')
+   for(const item of part){
+    const found=fresh.find(x=>x.id===item.id&&x.project_id===item.project_id&&x.kind===item.kind)
+    if(!found)throw Error('Record visibility changed during sync')
+    Object.assign(item,found)
+   }
+  }
+ }
  const next=projects.map(p=>({_id:p.id,_version:p.rev,name:p.name,blocks:p.blocks,docs:p.docs,logs:[],attachments:[]}))
  const byId=new Map(next.map(p=>[p._id,p]))
  for(const row of records){

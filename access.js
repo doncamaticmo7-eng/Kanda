@@ -34,7 +34,7 @@ async function logout(){
 function roles(){
  if(!me)return
  dlg.innerHTML='<div class=row><h3>'+roleName(me.role)+'</h3>'+btn('✕','dlg.close()','push')+'</div><p>'+raw(me.name)+'</p>'+
- btn(L('Миний нэр','我的姓名'),'editAdminName()','wide primary')+'<p></p>'+(admin?btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()','wide')+'<p></p>'+btn(L('Нөөц файл','本地备份'),'backupMenu()','wide'):'')+
+ btn(L('Миний нэр','我的姓名'),'editAdminName()','wide primary')+'<p></p>'+(admin?btn(L('Хэрэглэгчийн эрх','账号管理'),'manage()','wide')+'<p></p>'+btn(L('Хадгалалт ба архив','存储与归档'),'vaultMenu()','primary wide')+'<p></p>'+btn(L('Нөөц файл','本地备份'),'backupMenu()','wide'):'')+
  '<p></p>'+btn(L('Гарах','退出登录'),'logout()','wide danger')
  if(!dlg.open)dlg.showModal()
 }
